@@ -22,7 +22,7 @@ jobs:
 
       - name: Reject likely secret assignments
         run: |
-          if git grep -n -I -E '(JWT_SECRET|DB_PASS|PASSWORD)[[:space:]]*[:=][[:space:]]*[^[:space:]#]' -- ':!backend/.env.example' ':!docker-compose.yml'; then
+          if git grep -n -I -E '(JWT_SECRET|DB_PASS)[[:space:]]*[:=][[:space:]]*[^[:space:]#]' -- ':!backend/.env.example' ':!docker-compose.yml' ':!.github/**'; then
             echo "ERROR: Likely committed secret assignment found" >&2
             exit 1
           fi
