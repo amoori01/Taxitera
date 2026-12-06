@@ -6,6 +6,8 @@ Thumbs.db
 
 .env
 .env.local
+.phpunit.result.cache
+backend/.phpunit.result.cache
 backend/src/config/db.php
 admin-web/assets/js/config.js
 
@@ -22,6 +24,8 @@ mobile/android/local.properties
 mobile/android/app/debug/
 mobile/android/app/profile/
 mobile/android/app/release/
+TaxiTera MVP Plan.pdf
+TaxiTera_Team_and_Technical_Plan.pdf
 *.apk
 *.aab
 
