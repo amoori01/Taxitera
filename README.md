@@ -57,7 +57,7 @@ docker compose up --build -d
 
 See [docs/setup-guide.md](docs/setup-guide.md) for detailed instructions.
 
-The mobile and admin clients are technical starters. The backend currently exposes a health check only; agree on the feature scope and API contract before implementing product workflows.
+The mobile and admin clients are technical starters. The PHP API implements the proposed v1 contract in `docs/api-contract.md`; the feature scope and listed contract decisions still need team sign-off before client integration is treated as final.
 
 ## Team Ownership
 

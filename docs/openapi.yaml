@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: TaxiTera REST API
   version: 1.0.0
-  description: OpenAPI overview of the frozen MVP API. docs/api-contract.md is the authoritative v1 contract for JSON payloads and admin mutations.
+  description: OpenAPI endpoint overview. docs/api-contract.md contains the proposed v1 JSON payloads and admin mutations; the team must approve its open decisions before treating it as frozen.
 servers:
   - url: /api
 paths:
@@ -152,7 +152,190 @@ paths:
       responses:
         '200':
           description: Global and targeted notifications
+  /admin/dashboard:
+    get:
+      summary: Get dashboard counts
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Active station, route, and user counts
+  /admin/stations:
+    get:
+      summary: List stations, including inactive records
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Paginated station list
+    post:
+      summary: Create a station
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Created station
+  /admin/stations/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+    get:
+      summary: Get a station, including inactive records
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Station
+    put:
+      summary: Replace a station
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Updated station
+    patch:
+      summary: Activate or deactivate a station
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Updated station status
+  /admin/transport-types:
+    get:
+      summary: List transport types, including inactive records
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Transport types
+    post:
+      summary: Create a transport type
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Created transport type
+  /admin/transport-types/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+    put:
+      summary: Replace a transport type
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Updated transport type
+    patch:
+      summary: Activate or deactivate a transport type
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Updated transport type status
+  /admin/routes:
+    get:
+      summary: List routes, including inactive records
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Paginated route list
+    post:
+      summary: Create a route and optionally its ordered stops and points
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Created route
+  /admin/routes/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+    get:
+      summary: Get a route, including inactive records
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Route with stops and points
+    put:
+      summary: Replace route fields and optionally replace stops and points
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Updated route
+    patch:
+      summary: Activate or deactivate a route
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Updated route status
+  /admin/help-guides:
+    get:
+      summary: List help guides, including inactive records
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Help guides
+    post:
+      summary: Create a help guide
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Created guide
+  /admin/help-guides/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+    put:
+      summary: Replace a help guide
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Updated guide
+    patch:
+      summary: Partially update a help guide
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Updated guide
+  /admin/notifications:
+    post:
+      summary: Publish a global announcement
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Created announcement
+  /admin/users:
+    get:
+      summary: List user accounts
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User list
+  /admin/users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+    patch:
+      summary: Deactivate a user account
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User status updated
 components:
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
   securitySchemes:
     bearerAuth:
       type: http
