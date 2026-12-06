@@ -2,24 +2,33 @@ name: TaxiTera PR Checks
 
 on:
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
-  structure-and-security-check:
-    name: Basic Repo & Secret Check
+  security-check:
+    name: Repository & Secret Check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Ensure no .env files are committed
+      - name: Reject environment or private-key files
         run: |
-          if git ls-files | grep -E '(^|/)\.env$'; then
-            echo "ERROR: .env file found in commit!"
+          prohibited=$(git ls-files | grep -E '(^|/)(\.env($|\.)|[^/]*\.pem$|[^/]*\.key$)' || true)
+          if [ -n "$prohibited" ]; then
+            echo "ERROR: Environment or private-key files found:" >&2
+            echo "$prohibited" >&2
+            exit 1
+          fi
+
+      - name: Reject likely secret assignments
+        run: |
+          if git grep -n -I -E '(JWT_SECRET|DB_PASS|PASSWORD)[[:space:]]*[:=][[:space:]]*[^[:space:]#]' -- ':!backend/.env.example' ':!docker-compose.yml'; then
+            echo "ERROR: Likely committed secret assignment found" >&2
             exit 1
           fi
 
   php-check:
-    name: PHP Syntax & Tests
+    name: PHP Syntax & PHPUnit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,21 +39,53 @@ jobs:
           php-version: '8.2'
           tools: composer
 
-      - name: Lint PHP files
-        run: |
-          if find backend -name "*.php" | grep -q .; then
-            find backend -name "*.php" -exec php -l {} +
-          else
-            echo "No PHP files yet — skipping."
-          fi
+      - name: Install PHP dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist
 
-      - name: Run PHPUnit if configured
+      - name: Lint PHP files
+        run: find backend -name '*.php' -exec php -l {} +
+
+      - name: Run PHPUnit
+        working-directory: backend
+        run: vendor/bin/phpunit
+
+  migration-check:
+    name: MySQL Migration Check
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: taxitera_db
+          MYSQL_USER: taxitera
+          MYSQL_PASSWORD: taxitera_pass
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MySQL client
         run: |
-          if [ -f backend/composer.json ] && [ -f backend/vendor/bin/phpunit ]; then
-            cd backend && vendor/bin/phpunit
-          else
-            echo "PHPUnit not configured yet — skipping."
-          fi
+          sudo apt-get update
+          sudo apt-get install -y default-mysql-client
+
+      - name: Run migrations
+        run: |
+          mysql -h 127.0.0.1 -P 3307 -u taxitera -ptaxitera_pass taxitera_db < database/migrations/001_init_schema.sql
+          mysql -h 127.0.0.1 -P 3307 -u taxitera -ptaxitera_pass taxitera_db < database/migrations/002_seed_data.sql
+
+      - name: Verify expected seed counts
+        run: |
+          test "$(mysql -N -h 127.0.0.1 -P 3307 -u taxitera -ptaxitera_pass taxitera_db -e 'SELECT COUNT(*) FROM stations')" = "12"
+          test "$(mysql -N -h 127.0.0.1 -P 3307 -u taxitera -ptaxitera_pass taxitera_db -e 'SELECT COUNT(*) FROM routes')" = "5"
 
   flutter-check:
     name: Flutter Analyze & Test
@@ -52,14 +93,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check for Flutter project
+        id: flutter-project
+        run: |
+          if [ -f mobile/pubspec.yaml ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Setup Flutter
-        if: hashFiles('mobile/pubspec.yaml') != ''
+        if: steps.flutter-project.outputs.present == 'true'
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: stable
 
-      - name: Analyze and Test Flutter
-        if: hashFiles('mobile/pubspec.yaml') != ''
+      - name: Analyze and test
+        if: steps.flutter-project.outputs.present == 'true'
         working-directory: mobile
         run: |
           flutter pub get
