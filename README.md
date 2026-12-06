@@ -57,6 +57,8 @@ docker compose up --build -d
 
 See [docs/setup-guide.md](docs/setup-guide.md) for detailed instructions.
 
+The mobile and admin clients are technical starters. The backend currently exposes a health check only; agree on the feature scope and API contract before implementing product workflows.
+
 ## Team Ownership
 
 - Person 1: `backend/` and `database/`
@@ -68,6 +70,7 @@ All implementation branches must use `feat/`, `fix/`, `docs/`, or `chore/` prefi
 
 ## Project References
 
+- [Feature agreement proposal (draft for team review)](docs/feature-agreement-proposal.md)
 - [API contract](docs/api-contract.md)
 - [OpenAPI overview](docs/openapi.yaml)
 - [Design tokens](docs/design-tokens.md)

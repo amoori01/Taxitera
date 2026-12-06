@@ -114,4 +114,8 @@ jobs:
         run: |
           flutter pub get
           flutter analyze
-          flutter test
+          if [ -n "$(find test -type f -name '*_test.dart' -size +0c -print -quit)" ]; then
+            flutter test
+          else
+            echo "No Flutter tests are written yet; test execution will start when the team adds one."
+          fi
