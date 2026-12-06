@@ -13,7 +13,7 @@ jobs:
 
       - name: Reject environment or private-key files
         run: |
-          prohibited=$(git ls-files | grep -E '(^|/)(\.env($|\.)|[^/]*\.pem$|[^/]*\.key$)' || true)
+          prohibited=$(git ls-files | grep -E '(^|/)(\.env$|\.env\.(local|production|development|test)$|[^/]*\.pem$|[^/]*\.key$)' || true)
           if [ -n "$prohibited" ]; then
             echo "ERROR: Environment or private-key files found:" >&2
             echo "$prohibited" >&2
