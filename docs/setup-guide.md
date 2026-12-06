@@ -1,67 +1,40 @@
-# TaxiTera Local Setup
+# TaxiTera Development Environment
+
+This guide starts the local development environment only. It does not define or implement the feature agreement. The PHP API currently exposes `GET /api/health`; product endpoints and client workflows are for the team to agree on and implement.
 
 ## Prerequisites
 
-- PHP 8.2+
-- Composer
-- MySQL 8+ or MariaDB
-- Docker Engine/Desktop and Compose, or XAMPP
-- Flutter stable for the Android app
+- Docker Engine/Desktop with Docker Compose, or PHP 8.2+ and MySQL 8+/MariaDB
+- Flutter stable with Android SDK/emulator for the commuter app
+- Composer for backend dependency work
+- PHP for serving the static admin starter locally
 
-## Option 1: Docker Compose
+## Start the API and database with Docker
 
 From the repository root:
 
 ```bash
 docker compose up --build -d
 docker compose ps
-docker compose logs -f api database
 ```
 
-The API is at `http://localhost:8080`. MySQL is exposed on `localhost:3307`.
+- API health: `http://localhost:8080/api/health`
+- MySQL: `127.0.0.1:3307`, database `taxitera_db`, user `taxitera`, password `taxitera_pass`
 
-Docker initializes migrations in this order:
+The database image applies `database/migrations/001_init_schema.sql` and `002_seed_data.sql` when it initializes an empty data volume. Editing those files does not change a database volume that already exists. The `docker compose down -v` command deletes local database data; use it only when you intend to reset that data.
 
-1. `database/migrations/001_init_schema.sql`
-2. `database/migrations/002_seed_data.sql`
-
-Reset local data:
+## Run the PHP API without Docker
 
 ```bash
-docker compose down -v
-docker compose up --build -d
-```
-
-## Option 2: XAMPP or a Local PHP Server
-
-1. Copy `backend/.env.example` to `backend/.env`.
-2. Create `taxitera_db` in MySQL.
-3. Import migrations in numbered order.
-4. Configure `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASS` in `backend/.env`.
-5. Set a strong `JWT_SECRET`.
-6. Place or configure the `backend/` application under Apache, or run:
-
-```bash
+cp backend/.env.example backend/.env
 cd backend
-php -S localhost:8080 -t public
+composer install
+php -S localhost:8080 -t public public/index.php
 ```
 
-In both cases, protect `.env` and never commit it.
+The front controller loads `backend/.env` for local PHP use. Shell, Apache, and Docker environment variables take precedence. Create the database and import the numbered SQL files before implementing database-backed endpoints.
 
-## Database Test
-
-```bash
-mysql -h 127.0.0.1 -P 3307 -u taxitera -ptaxitera_pass taxitera_db
-```
-
-```sql
-SELECT COUNT(*) FROM stations;
-SELECT COUNT(*) FROM routes;
-SELECT COUNT(*) FROM route_stations;
-SELECT COUNT(*) FROM route_points;
-```
-
-## Flutter
+## Run the Android starter
 
 ```bash
 cd mobile
@@ -69,8 +42,26 @@ flutter pub get
 flutter run
 ```
 
-Configure the API base URL in the Flutter network service. The Android emulator normally reaches Docker host services through `10.0.2.2`, while a physical device uses the development machine's LAN IP.
+The default API base URL is `http://10.0.2.2:8080/api` for the Android emulator. On a physical device, pass the development machine's LAN address:
 
-## Admin Dashboard
+```bash
+flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8080/api
+```
 
-Serve `admin-web/` with a static server or Apache and configure its API base URL through `admin-web/assets/js/config.js`. Do not connect the browser directly to MySQL.
+`mobile/lib/core/network/api_config.dart` exposes the value to client code. Android cleartext HTTP is enabled for debug builds only.
+
+## Run the admin-web starter
+
+```bash
+cd admin-web
+cp assets/js/config.example.js assets/js/config.js
+php -S localhost:5500
+```
+
+The starter checks the public API health endpoint. Local CORS is configured for port `5500`. The browser must call the API; never connect it directly to MySQL.
+
+## Next team-owned decisions
+
+- Agree which PDF features are in the first delivery and which remain optional.
+- Confirm field names, authentication, and request/response behavior in the shared API contract.
+- Assign the agreed implementation tasks across the mobile, admin, and backend workstreams.
