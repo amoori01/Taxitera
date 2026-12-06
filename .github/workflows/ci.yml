@@ -1,0 +1,67 @@
+name: TaxiTera PR Checks
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  structure-and-security-check:
+    name: Basic Repo & Secret Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure no .env files are committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$'; then
+            echo "ERROR: .env file found in commit!"
+            exit 1
+          fi
+
+  php-check:
+    name: PHP Syntax & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer
+
+      - name: Lint PHP files
+        run: |
+          if find backend -name "*.php" | grep -q .; then
+            find backend -name "*.php" -exec php -l {} +
+          else
+            echo "No PHP files yet — skipping."
+          fi
+
+      - name: Run PHPUnit if configured
+        run: |
+          if [ -f backend/composer.json ] && [ -f backend/vendor/bin/phpunit ]; then
+            cd backend && vendor/bin/phpunit
+          else
+            echo "PHPUnit not configured yet — skipping."
+          fi
+
+  flutter-check:
+    name: Flutter Analyze & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        if: hashFiles('mobile/pubspec.yaml') != ''
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Analyze and Test Flutter
+        if: hashFiles('mobile/pubspec.yaml') != ''
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
