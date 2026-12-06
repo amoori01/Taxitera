@@ -1,0 +1,160 @@
+openapi: 3.0.3
+info:
+  title: TaxiTera REST API
+  version: 1.0.0
+  description: OpenAPI overview of the frozen MVP API. docs/api-contract.md is the authoritative v1 contract for JSON payloads and admin mutations.
+servers:
+  - url: /api
+paths:
+  /auth/register:
+    post:
+      summary: Register a commuter
+      tags: [Auth]
+      responses:
+        '201':
+          description: Registered user and JWT
+  /auth/login:
+    post:
+      summary: Log in by Ethiopian phone number
+      tags: [Auth]
+      responses:
+        '200':
+          description: Authenticated user and JWT
+  /auth/logout:
+    post:
+      summary: Log out
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Logged out
+  /profile:
+    get:
+      summary: Get the current user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User profile
+    put:
+      summary: Update the current user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Updated profile
+  /stations:
+    get:
+      summary: List active stations
+      responses:
+        '200':
+          description: Paginated stations
+  /stations/{id}:
+    get:
+      summary: Get a station
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Station
+  /transport-types:
+    get:
+      summary: List transport types
+      responses:
+        '200':
+          description: Transport types
+  /routes:
+    get:
+      summary: List routes
+      responses:
+        '200':
+          description: Paginated routes
+  /routes/{id}:
+    get:
+      summary: Get route details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Route with optional stops and points
+  /routes/{id}/stops:
+    get:
+      summary: Get ordered route stops
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Ordered stops
+  /routes/{id}/points:
+    get:
+      summary: Get ordered route points
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Ordered polyline points
+  /saved-routes:
+    get:
+      summary: List the current commuter's saved routes
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Saved routes
+    post:
+      summary: Save a route
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Saved route
+  /saved-routes/{routeId}:
+    delete:
+      summary: Unsave a route
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: routeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Route removed
+  /help-guides:
+    get:
+      summary: List active help guides
+      responses:
+        '200':
+          description: Ordered guides
+  /notifications:
+    get:
+      summary: List notifications for the current user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Global and targeted notifications
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

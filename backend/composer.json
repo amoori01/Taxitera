@@ -1,0 +1,19 @@
+{
+  "name": "taxitera/backend",
+  "description": "TaxiTera PHP REST API",
+  "type": "project",
+  "require": {
+    "php": ">=8.2"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.5"
+  },
+  "autoload": {
+    "psr-4": {
+      "TaxiTera\\": "src/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit"
+  }
+}
