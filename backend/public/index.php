@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/bootstrap.php';
+require_once dirname(__DIR__) . '/src/Api.php';
 
 if (PHP_SAPI === 'cli-server') {
     $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
@@ -27,25 +28,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
     exit;
 }
 
-header('Content-Type: application/json; charset=utf-8');
-$path = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
-$method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
-
-if ($method === 'GET' && ($path === '/api/health' || $path === '/health')) {
-    echo json_encode([
-        'data' => [
-            'status' => 'ok',
-            'service' => 'taxitera-api',
-            'environment' => getenv('APP_ENV') ?: 'local',
-        ],
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    exit;
+try {
+    $api = new \TaxiTera\Api();
+    $api->handle(
+        $_SERVER['REQUEST_METHOD'] ?? 'GET',
+        parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/',
+    );
+} catch (Throwable $e) {
+    error_log('TaxiTera API bootstrap error: ' . $e->getMessage());
+    http_response_code(503);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['error' => ['code' => 'service_unavailable', 'message' => 'The API is temporarily unavailable.']]);
 }
-
-http_response_code(404);
-echo json_encode([
-    'error' => [
-        'code' => 'not_found',
-        'message' => 'This API endpoint is not implemented yet.',
-    ],
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

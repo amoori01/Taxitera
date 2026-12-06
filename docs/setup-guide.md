@@ -1,6 +1,6 @@
 # TaxiTera Development Environment
 
-This guide starts the local development environment only. It does not define or implement the feature agreement. The PHP API currently exposes `GET /api/health`; product endpoints and client workflows are for the team to agree on and implement.
+This guide starts the local development environment. The API implements the draft v1 endpoints in [the API contract](api-contract.md). The feature scope and the contract's open decisions still require team review before they are treated as final.
 
 ## Prerequisites
 
